@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <title>Dmovie</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+    <style>
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   STEP 1 — FILL IN YOUR SUPABASE DETAILS
+   Find these in: Supabase dashboard → Settings → API
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    </style>
+    <script>
+        // ╔══════════════════════════════════════════════════╗
+        // ║  EDIT THESE THREE LINES — NOTHING ELSE NEEDED   ║
+        // ╚══════════════════════════════════════════════════╝
+        const SUPABASE_URL = 'https://nwkvlbovtlovogapvfeq.supabase.co'; // e.g. https://abcdef.supabase.co
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im53a3ZsYm92dGxvdm9nYXB2ZmVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2OTI3ODEsImV4cCI6MjA5MjI2ODc4MX0.ach5JCSlIeWEu31yz_UhsnrdcyDMhQRp0GjHvaCELLQ'; // long eyJ… string
+        const ADMIN_PASSWORD = 'doodie08'; // any password you choose
+        // ════════════════════════════════════════════════════
+    </script>
+    <style>
+        :root {
+            --parchment: #f2e8d0;
+            --parchment-dark: #e0d0a8;
+            --parchment-deep: #c8b882;
+            --ink: #1a0e00;
+            --ink-faded: #3d2b00;
+            --crimson: #8b0000;
+            --crimson-light: #b22222;
+            --gold: #c9a84c;
+            --gold-light: #e8c96a;
+            --brown: #5c3a1a;
+            --dark-bg: #0d0800;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: var(--dark-bg);
+            font-family: 'IM Fell English', serif;
+            color: var(--ink);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.03) 2px, rgba(0, 0, 0, 0.03) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0, 0, 0, 0.02) 2px, rgba(0, 0, 0, 0.02) 4px);
+            pointer-events: none;
+            z-index: 900;
+        }
+
+        /* ── APP SHELL ── */
+        #app {
+            max-width: 430px;
+            margin: 0 auto;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: var(–parchment);
+            background-image:
+                url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘200’ height=‘200’%3E%3Cfilter id=‘n’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’/%3E%3CfeColorMatrix type=‘saturate’ values=‘0’/%3E%3C/filter%3E%3Crect width=‘200’ height=‘200’ filter=‘url(%23n)’ opacity=‘0.07’/%3E%3C/svg%3E”),
+                linear-gradient(160deg, #f8f0d8 0%, #eadcb8 40%, #f0e4c4 70%, #e8d8a8 100%);
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.9);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ── PAGES ── */
+        .page {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeUp .35s ease;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        /* ── SCROLLABLE BODY ── */
+        .page-body {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ── HEADER ── */
+        .hdr {
+            background: linear-gradient(180deg, #1a0800, #2d1200, #1a0800);
+            padding: 16px 20px 13px;
+            text-align: center;
+            border-bottom: 3px solid var(–gold);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .hdr::after {
+            content: ’’;
+            position: absolute;
+            bottom: -7px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(–gold-light), transparent);
+        }
+
+        .hdr-logo {
+            font-family: ‘Cinzel Decorative’, cursive;
+            font-size: 19px;
+            font-weight: 900;
+            color: var(–gold-light);
+            letter-spacing: 3px;
+        }
+
+        .hdr-sub {
+            font-family: ‘Cinzel’, serif;
+            font-size: 9px;
+            color: var(–gold);
+            letter-spacing: 3px;
+            margin-top: 2px;
+            opacity: .8;
+        }
+
+        .hdr-back {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: 1px solid var(–gold);
+            color: var(–gold);
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            padding: 4px 9px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all .2s;
+        }
+
+        .hdr-back:hover {
+            background: var(–gold);
+            color: var(–dark-bg);
+        }
+
+        .hdr-right {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .admin-badge {
+            font-family: ‘Cinzel’, serif;
+            font-size: 9px;
+            color: var(–gold);
+            border: 1px solid var(–gold);
+            padding: 3px 7px;
+            letter-spacing: 1px;
+        }
+
+        /* ── BOTTOM NAV ── */
+        .bnav {
+            background: linear-gradient(180deg, #1a0800, #0d0500);
+            border-top: 2px solid var(–gold);
+            display: flex;
+            padding: 6px 0 10px;
+            flex-shrink: 0;
+        }
+
+        .bnav-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 5px 4px;
+        }
+
+        .bnav-icon {
+            font-size: 19px;
+        }
+
+        .bnav-lbl {
+            font-family: ‘Cinzel’, serif;
+            font-size: 8px;
+            color: var(–gold);
+            opacity: .55;
+            letter-spacing: 1px;
+        }
+
+        .bnav-btn:hover .bnav-lbl,
+        .bnav-btn.on .bnav-lbl {
+            opacity: 1;
+        }
+
+        .bnav-btn.on .bnav-icon {
+            filter: drop-shadow(0 0 5px rgba(201, 168, 76, .8));
+            transform: scale(1.1);
+        }
+
+        /* ── ORNAMENT ── */
+        .ornline {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(–gold), transparent);
+            margin: 0 28px;
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+LOADING SCREEN
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        #pg-loading {
+            background: linear-gradient(160deg, #0d0500, #1a0800);
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .loading-symbol {
+            font-size: 64px;
+            filter: drop-shadow(0 0 20px rgba(201, 168, 76, .4));
+        }
+
+        .loading-title {
+            font-family: ‘Cinzel Decorative’, cursive;
+            font-size: 40px;
+            font-weight: 900;
+            color: var(–gold-light);
+            letter-spacing: 5px;
+            text-shadow: 0 0 30px rgba(201, 168, 76, .4), 0 4px 8px rgba(0, 0, 0, .8);
+        }
+
+        .loading-bar-wrap {
+            width: 200px;
+            height: 3px;
+            background: rgba(201, 168, 76, .2);
+        }
+
+        .loading-bar {
+            height: 100%;
+            background: var(–gold);
+            width: 0%;
+            transition: width .3s;
+        }
+
+        .loading-msg {
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            color: var(–gold);
+            opacity: .6;
+            letter-spacing: 3px;
+            margin-top: 4px;
+        }
+
+        .loading-error {
+            font-family: ‘IM Fell English’, serif;
+            font-style: italic;
+            font-size: 13px;
+            color: var(–crimson-light);
+            text-align: center;
+            padding: 0 30px;
+            line-height: 1.7;
+            display: none;
+        }
+
+        .loading-error a {
+            color: var(–gold);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+SPLASH
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        #pg-splash {
+            background: linear-gradient(160deg, #0d0500, #1a0800);
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #pg-splash::before {
+            content: ’’;
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 50% 40%, rgba(201, 168, 76, .07), transparent 70%);
+        }
+
+        .sc {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            border-color: var(–gold);
+            border-style: solid;
+            opacity: .45;
+        }
+
+        .sc.tl {
+            top: 18px;
+            left: 18px;
+            border-width: 2px 0 0 2px;
+        }
+
+        .sc.tr {
+            top: 18px;
+            right: 18px;
+            border-width: 2px 2px 0 0;
+        }
+
+        .sc.bl {
+            bottom: 18px;
+            left: 18px;
+            border-width: 0 0 2px 2px;
+        }
+
+        .sc.br {
+            bottom: 18px;
+            right: 18px;
+            border-width: 0 2px 2px 0;
+        }
+
+        .splash-inner {
+            text-align: center;
+            z-index: 1;
+            padding: 40px 28px;
+        }
+
+        .splash-sym {
+            font-size: 64px;
+            margin-bottom: 18px;
+            filter: drop-shadow(0 0 18px rgba(201, 168, 76, .35));
+        }
+
+        .splash-title {
+            font-family: ‘Cinzel Decorative’, cursive;
+            font-size: 50px;
+            font-weight: 900;
+            color: var(–gold-light);
+            letter-spacing: 5px;
+            text-shadow: 0 0 36px rgba(201, 168, 76, .4), 0 4px 8px rgba(0, 0, 0, .9);
+            line-height: 1;
+        }
+
+        .splash-tag {
+            font-family: ‘IM Fell English’, serif;
+            font-style: italic;
+            font-size: 14px;
+            color: rgba(201, 168, 76, .65);
+            margin: 12px 0 32px;
+            letter-spacing: 2px;
+        }
+
+        .splash-btn {
+            background: linear-gradient(160deg, #8b6914, #c9a84c, #8b6914);
+            border: none;
+            color: var(–dark-bg);
+            font-family: ‘Cinzel’, serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            padding: 14px 34px;
+            cursor: pointer;
+            clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px),
+                    calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px);
+            transition: all .3s;
+        }
+
+        .splash-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 28px rgba(201, 168, 76, .5);
+        }
+
+        .splash-admin {
+            margin-top: 20px;
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            color: rgba(201, 168, 76, .3);
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: color .2s;
+        }
+
+        .splash-admin:hover {
+            color: rgba(201, 168, 76, .65);
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+ADMIN LOGIN
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        #pg-login {
+            background: linear-gradient(160deg, #0d0500, #1a0800);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .box {
+            background: var(–parchment);
+            border: 2px solid var(–gold);
+            padding: 28px 24px;
+            width: 88%;
+            max-width: 370px;
+            animation: fadeUp .35s ease;
+        }
+
+        .box-title {
+            font-family: ‘Cinzel Decorative’, cursive;
+            font-size: 17px;
+            color: var(–ink);
+            text-align: center;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        .box-sub {
+            font-family: ‘IM Fell English’, serif;
+            font-style: italic;
+            font-size: 13px;
+            color: var(–ink-faded);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .lbl {
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            color: var(–brown);
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .inp {
+            width: 100%;
+            background: var(–parchment);
+            border: 1px solid var(–parchment-deep);
+            border-bottom: 2px solid var(–gold);
+            font-family: ‘IM Fell English’, serif;
+            font-size: 15px;
+            color: var(–ink);
+            padding: 10px 12px;
+            outline: none;
+            transition: border-color .2s;
+            margin-bottom: 14px;
+        }
+
+        .inp:focus {
+            border-bottom-color: var(–crimson);
+        }
+
+        .btn-gold {
+            width: 100%;
+            background: linear-gradient(160deg, #1a0800, #2d1200);
+            border: 1px solid var(–gold);
+            color: var(–gold);
+            font-family: ‘Cinzel’, serif;
+            font-size: 12px;
+            letter-spacing: 3px;
+            padding: 13px;
+            cursor: pointer;
+            transition: all .3s;
+            margin-bottom: 8px;
+        }
+
+        .btn-gold:hover {
+            background: var(–gold);
+            color: var(–dark-bg);
+        }
+
+        .btn-ghost {
+            width: 100%;
+            background: none;
+            border: 1px solid var(–parchment-deep);
+            color: var(–ink-faded);
+            font-family: ‘Cinzel’, serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            padding: 11px;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .btn-ghost:hover {
+            background: var(–parchment-dark);
+        }
+
+        .err-msg {
+            color: var(–crimson);
+            font-family: ‘Cinzel’, serif;
+            font-size: 11px;
+            text-align: center;
+            margin-top: 6px;
+            display: none;
+            letter-spacing: 1px;
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+HOME
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        #pg-home {
+            background: var(–parchment);
+        }
+
+        .home-hero {
+            background: linear-gradient(180deg, #1a0800, #2d1200);
+            padding: 18px;
+            text-align: center;
+            border-bottom: 3px solid var(–gold);
+            flex-shrink: 0;
+        }
+
+        .home-hero-title {
+            font-family: ‘Cinzel Decorative’, cursive;
+            font-size: 20px;
+            color: var(–gold-light);
+            letter-spacing: 3px;
+        }
+
+        .home-hero-sub {
+            font-family: ‘Cinzel’, serif;
+            font-size: 9px;
+            color: var(–gold);
+            opacity: .7;
+            letter-spacing: 2px;
+            margin-top: 3px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1px;
+            background: var(–gold);
+            border-bottom: 1px solid var(–gold);
+            flex-shrink: 0;
+        }
+
+        .stat-box {
+            background: var(–parchment);
+            padding: 12px 6px;
+            text-align: center;
+        }
+
+        .stat-n {
+            font-family: ‘Cinzel Decorative’, cursive;
+            font-size: 20px;
+            color: var(–crimson);
+        }
+
+        .stat-l {
+            font-family: ‘Cinzel’, serif;
+            font-size: 9px;
+            color: var(–ink-faded);
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+
+        .menu-sec {
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            color: var(–brown);
+            letter-spacing: 3px;
+            margin: 16px 0 10px;
+            border-left: 3px solid var(–gold);
+            padding-left: 10px;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .mcard {
+            background: linear-gradient(135deg, #f8f0d8, #eddcb0);
+            border: 1px solid var(–parchment-deep);
+            padding: 16px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .25s;
+        }
+
+        .mcard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 18px rgba(0, 0, 0, .2);
+        }
+
+        .mcard:active {
+            transform: scale(.97);
+        }
+
+        .mcard-icon {
+            font-size: 28px;
+            margin-bottom: 7px;
+        }
+
+        .mcard-lbl {
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            color: var(–ink);
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .mcard-full {
+            grid-column: 1/-1;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-align: left;
+            padding: 13px 16px;
+        }
+
+        .mcard-full .mcard-icon {
+            font-size: 24px;
+            margin: 0;
+        }
+
+        .mcard-full .mcard-lbl {
+            font-size: 12px;
+        }
+
+        .mcard-desc {
+            font-family: ‘IM Fell English’, serif;
+            font-size: 11px;
+            color: var(–ink-faded);
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        .admin-card {
+            border-color: var(–gold) !important;
+            background: linear-gradient(135deg, #1a0800, #2d1200) !important;
+        }
+
+        .admin-card .mcard-lbl {
+            color: var(–gold) !important;
+        }
+
+        .admin-card .mcard-desc {
+            color: rgba(201, 168, 76, .5) !important;
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+COLLECTION / LISTS
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .toolbar {
+            padding: 10px 14px;
+            display: flex;
+            gap: 8px;
+            background: var(–parchment-dark);
+            border-bottom: 1px solid var(–parchment-deep);
+            flex-shrink: 0;
+        }
+
+        .sbox {
+            flex: 1;
+            background: var(–parchment);
+            border: 1px solid var(–gold);
+            font-family: ‘IM Fell English’, serif;
+            font-size: 13px;
+            color: var(–ink);
+            padding: 8px 11px;
+            outline: none;
+        }
+
+        .mlist {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .mcard-row {
+            background: linear-gradient(135deg, #f8f0d8, #f0e4c4);
+            border: 1px solid var(–parchment-deep);
+            display: flex;
+            align-items: stretch;
+            cursor: pointer;
+            transition: all .25s;
+            overflow: hidden;
+            box-shadow: 2px 2px 8px rgba(0, 0, 0, .1);
+        }
+
+        .mcard-row:hover {
+            transform: translateX(3px);
+            box-shadow: 4px 4px 14px rgba(0, 0, 0, .2);
+        }
+
+        .mcard-thumb {
+            width: 66px;
+            min-height: 84px;
+            background: var(–dark-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .mcard-info {
+            flex: 1;
+            padding: 11px 13px;
+        }
+
+        .mcard-name {
+            font-family: ‘Cinzel’, serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(–ink);
+            margin-bottom: 3px;
+        }
+
+        .mcard-meta {
+            font-family: ‘IM Fell English’, serif;
+            font-size: 11px;
+            color: var(–ink-faded);
+            font-style: italic;
+        }
+
+        .mcard-badge {
+            display: inline-block;
+            background: var(–crimson);
+            color: var(–parchment);
+            font-family: ‘Cinzel’, serif;
+            font-size: 8px;
+            letter-spacing: 1px;
+            padding: 2px 6px;
+            margin-top: 5px;
+        }
+
+        .mcard-acts {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            padding: 7px;
+        }
+
+        .mact {
+            background: none;
+            border: 1px solid var(–parchment-deep);
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all .2s;
+        }
+
+        .mact:hover {
+            background: var(–crimson);
+            border-color: var(–crimson);
+        }
+
+        .empty {
+            text-align: center;
+            padding: 50px 28px;
+            opacity: .6;
+        }
+
+        .empty-ico {
+            font-size: 52px;
+            margin-bottom: 12px;
+        }
+
+        .empty-ttl {
+            font-family: ‘Cinzel’, serif;
+            font-size: 14px;
+            color: var(–brown);
+            letter-spacing: 2px;
+            margin-bottom: 7px;
+        }
+
+        .empty-txt {
+            font-family: ‘IM Fell English’, serif;
+            font-style: italic;
+            font-size: 13px;
+            color: var(–ink-faded);
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+ADD / EDIT FORM
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .fsect {
+            background: linear-gradient(135deg, #f8f0d8, #f0e4c4);
+            border: 1px solid var(–parchment-deep);
+            padding: 18px;
+            margin-bottom: 13px;
+        }
+
+        .fsect-ttl {
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            color: var(–brown);
+            letter-spacing: 2px;
+            margin-bottom: 13px;
+            font-weight: 700;
+        }
+
+        .finp {
+            width: 100%;
+            background: var(–parchment);
+            border: 1px solid var(–parchment-deep);
+            border-bottom: 2px solid var(–gold);
+            font-family: ‘IM Fell English’, serif;
+            font-size: 15px;
+            color: var(–ink);
+            padding: 9px 11px;
+            outline: none;
+            transition: border-color .2s;
+            margin-bottom: 13px;
+        }
+
+        .finp:focus {
+            border-bottom-color: var(–crimson);
+        }
+
+        .fsel {
+            width: 100%;
+            background: var(–parchment);
+            border: 1px solid var(–parchment-deep);
+            border-bottom: 2px solid var(–gold);
+            font-family: ‘IM Fell English’, serif;
+            font-size: 15px;
+            color: var(–ink);
+            padding: 9px 11px;
+            outline: none;
+            margin-bottom: 13px;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .fta {
+            min-height: 76px;
+            resize: vertical;
+        }
+
+        .file-zone {
+            border: 2px dashed var(–gold);
+            padding: 26px 18px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .25s;
+            background: rgba(201, 168, 76, .04);
+        }
+
+        .file-zone:hover,
+        .file-zone.drag {
+            background: rgba(201, 168, 76, .11);
+            border-style: solid;
+        }
+
+        .file-zone-ico {
+            font-size: 36px;
+            margin-bottom: 9px;
+        }
+
+        .file-zone-txt {
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            color: var(–brown);
+            letter-spacing: 1px;
+        }
+
+        .file-zone-sub {
+            font-family: ‘IM Fell English’, serif;
+            font-style: italic;
+            font-size: 11px;
+            color: var(–ink-faded);
+            margin-top: 3px;
+        }
+
+        .file-chosen {
+            margin-top: 9px;
+            padding: 8px 11px;
+            background: rgba(139, 0, 0, .07);
+            border: 1px solid var(–crimson);
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            color: var(–crimson);
+            display: none;
+        }
+
+        .stars {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 13px;
+        }
+
+        .star {
+            font-size: 27px;
+            cursor: pointer;
+            transition: transform .15s;
+            color: var(–parchment-deep);
+        }
+
+        .star.on {
+            color: var(–gold);
+        }
+
+        .star:hover {
+            transform: scale(1.2);
+        }
+
+        .prog-wrap {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .prog-wrap.show {
+            display: block;
+        }
+
+        .prog-lbl {
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            color: var(–brown);
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .prog-track {
+            height: 7px;
+            background: var(–parchment-dark);
+            border: 1px solid var(–parchment-deep);
+        }
+
+        .prog-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(–crimson), var(–gold));
+            width: 0%;
+            transition: width .2s;
+        }
+
+        .sub-btn {
+            width: 100%;
+            background: linear-gradient(160deg, #6b0000, #8b0000, #6b0000);
+            border: 2px solid var(–crimson-light);
+            color: var(–parchment);
+            font-family: ‘Cinzel Decorative’, cursive;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all .3s;
+            clip-path: polygon(6px 0%, calc(100% - 6px) 0%, 100% 6px, 100% calc(100% - 6px),
+                    calc(100% - 6px) 100%, 6px 100%, 0% calc(100% - 6px), 0% 6px);
+        }
+
+        .sub-btn:hover {
+            background: linear-gradient(160deg, #8b0000, #b22222, #8b0000);
+        }
+
+        .sub-btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+DETAIL
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .detail-hero {
+            height: 175px;
+            background: var(–dark-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 76px;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .detail-hero::after {
+            content: ’’;
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 50%, var(–parchment) 100%);
+        }
+
+        .d-title {
+            font-family: ‘Cinzel Decorative’, cursive;
+            font-size: 20px;
+            color: var(–ink);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 7px;
+        }
+
+        .d-meta {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin-bottom: 9px;
+        }
+
+        .d-badge {
+            background: var(–crimson);
+            color: var(–parchment);
+            font-family: ‘Cinzel’, serif;
+            font-size: 9px;
+            letter-spacing: 2px;
+            padding: 3px 9px;
+        }
+
+        .d-badge.gld {
+            background: var(–gold);
+            color: var(–dark-bg);
+        }
+
+        .d-stars {
+            color: var(–gold);
+            font-size: 17px;
+            margin-bottom: 9px;
+        }
+
+        .d-notes {
+            font-family: ‘IM Fell English’, serif;
+            font-style: italic;
+            font-size: 13px;
+            color: var(–ink-faded);
+            line-height: 1.7;
+            border-left: 3px solid var(–gold);
+            padding-left: 13px;
+            margin-bottom: 15px;
+        }
+
+        .d-sec {
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(–brown);
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .d-acts {
+            display: flex;
+            gap: 9px;
+            margin-bottom: 9px;
+        }
+
+        .d-btn {
+            flex: 1;
+            padding: 11px 7px;
+            font-family: ‘Cinzel’, serif;
+            font-size: 9px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all .2s;
+            border: 1px solid;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            background: none;
+        }
+
+        .d-btn span:first-child {
+            font-size: 18px;
+        }
+
+        .d-btn.gld {
+            background: var(–dark-bg);
+            border-color: var(–gold);
+            color: var(–gold);
+        }
+
+        .d-btn.gld:hover {
+            background: var(–gold);
+            color: var(–dark-bg);
+        }
+
+        .d-btn.red {
+            border-color: var(–crimson);
+            color: var(–crimson);
+        }
+
+        .d-btn.red:hover {
+            background: var(–crimson);
+            color: var(–parchment);
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+SEARCH
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .search-top {
+            padding: 16px;
+            background: var(–parchment-dark);
+            border-bottom: 1px solid var(–parchment-deep);
+            flex-shrink: 0;
+        }
+
+        .search-inp {
+            width: 100%;
+            background: var(–parchment);
+            border: none;
+            border-bottom: 2px solid var(–gold);
+            font-family: ‘IM Fell English’, serif;
+            font-size: 17px;
+            color: var(–ink);
+            padding: 9px 0;
+            outline: none;
+        }
+
+        .search-hint {
+            font-family: ‘IM Fell English’, serif;
+            font-style: italic;
+            font-size: 11px;
+            color: var(–ink-faded);
+            margin-top: 5px;
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+GENRES
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .genre-grid {
+            padding: 13px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+        }
+
+        .gcard {
+            padding: 16px 10px;
+            text-align: center;
+            cursor: pointer;
+            border: 1px solid var(–parchment-deep);
+            transition: all .25s;
+            background: linear-gradient(135deg, #f8f0d8, #f0e4c4);
+        }
+
+        .gcard:hover {
+            transform: scale(1.03);
+            border-color: var(–gold);
+        }
+
+        .gcard-ico {
+            font-size: 32px;
+            margin-bottom: 7px;
+        }
+
+        .gcard-name {
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            color: var(–ink);
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .gcard-cnt {
+            font-family: ‘IM Fell English’, serif;
+            font-size: 11px;
+            color: var(–ink-faded);
+            font-style: italic;
+            margin-top: 2px;
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+SETTINGS
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .sgrp {
+            border-bottom: 1px solid var(–parchment-deep);
+        }
+
+        .sgrp-ttl {
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(–brown);
+            padding: 13px 18px 5px;
+            font-weight: 700;
+        }
+
+        .srow {
+            display: flex;
+            align-items: center;
+            padding: 13px 18px;
+            gap: 13px;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .srow:hover {
+            background: var(–parchment-dark);
+        }
+
+        .srow-ico {
+            font-size: 20px;
+            width: 28px;
+            text-align: center;
+        }
+
+        .srow-lbl {
+            flex: 1;
+            font-family: ‘IM Fell English’, serif;
+            font-size: 13px;
+            color: var(–ink);
+        }
+
+        .srow-val {
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            color: var(–ink-faded);
+            letter-spacing: 1px;
+        }
+
+        .schev {
+            color: var(–gold);
+            font-size: 13px;
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+STATS
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .scard {
+            background: linear-gradient(135deg, #1a0800, #2d1200);
+            padding: 18px;
+            margin-bottom: 9px;
+        }
+
+        .scard-n {
+            font-family: ‘Cinzel Decorative’, cursive;
+            font-size: 34px;
+            color: var(–gold-light);
+        }
+
+        .scard-l {
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            color: var(–gold);
+            opacity: .7;
+            letter-spacing: 2px;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 7px;
+        }
+
+        .bar-lbl {
+            font-family: ‘Cinzel’, serif;
+            font-size: 9px;
+            color: var(–brown);
+            width: 66px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .bar-track {
+            flex: 1;
+            height: 12px;
+            background: var(–parchment-dark);
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(–crimson), var(–crimson-light));
+            transition: width .8s ease;
+        }
+
+        .bar-val {
+            font-family: ‘Cinzel’, serif;
+            font-size: 9px;
+            color: var(–ink-faded);
+            width: 18px;
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+MODAL
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 800;
+            padding: 18px;
+        }
+
+        .overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(–parchment);
+            max-width: 380px;
+            width: 100%;
+            border: 2px solid var(–gold);
+            padding: 26px 22px;
+            animation: fadeUp .3s ease;
+        }
+
+        .modal-ttl {
+            font-family: ‘Cinzel Decorative’, cursive;
+            font-size: 15px;
+            color: var(–ink);
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+
+        .modal-txt {
+            font-family: ‘IM Fell English’, serif;
+            font-size: 13px;
+            color: var(–ink-faded);
+            font-style: italic;
+            margin-bottom: 18px;
+            line-height: 1.6;
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 9px;
+        }
+
+        .mbtn {
+            flex: 1;
+            padding: 11px;
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border: 1px solid;
+            transition: all .2s;
+            background: none;
+        }
+
+        .mbtn.cancel {
+            border-color: var(–parchment-deep);
+            color: var(–ink);
+        }
+
+        .mbtn.cancel:hover {
+            background: var(–parchment-dark);
+        }
+
+        .mbtn.del {
+            border-color: var(–crimson);
+            color: var(–crimson);
+        }
+
+        .mbtn.del:hover {
+            background: var(–crimson);
+            color: var(–parchment);
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+TOAST
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            background: var(–dark-bg);
+            border: 1px solid var(–gold);
+            color: var(–gold);
+            font-family: ‘Cinzel’, serif;
+            font-size: 10px;
+            letter-spacing: 2px;
+            padding: 11px 22px;
+            z-index: 999;
+            opacity: 0;
+            transition: all .3s;
+            pointer-events: none;
+            white-space: nowrap;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━
+GLOBAL SPINNER
+━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .spin-ov {
+            position: fixed;
+            inset: 0;
+            background: rgba(13, 8, 0, .75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 850;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .spin-ov.show {
+            display: flex;
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 3px solid rgba(201, 168, 76, .3);
+            border-top-color: var(–gold);
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+
+        .spin-txt {
+            font-family: ‘Cinzel’, serif;
+            font-size: 11px;
+            color: var(–gold);
+            letter-spacing: 3px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(–parchment-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(–gold);
+        }
+    </style>
+
+</head>
+
+<body>
+    <div id="app">
+
+        <!-- ══ GLOBAL SPINNER ══ -->
+
+        <div class="spin-ov" id="gspinner">
+            <div class="spinner"></div>
+            <div class="spin-txt" id="gspinner-txt">LOADING…</div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     LOADING SCREEN  (shown on boot)
+══════════════════════════════════════ -->
+
+        <div class="page active" id="pg-loading">
+            <div class="loading-symbol">🎭</div>
+            <div class="loading-title">Dmovie</div>
+            <div class="loading-bar-wrap">
+                <div class="loading-bar" id="load-bar"></div>
+            </div>
+            <div class="loading-msg" id="load-msg">PREPARING THE HALL…</div>
+            <div class="loading-error" id="load-err">
+                The connection hath failed.<br />
+                Check that <strong>SUPABASE_URL</strong> and <strong>SUPABASE_KEY</strong>
+                are filled in at the top of the file.<br /><br />
+                <a onclick="location.reload()">↺ Try again</a>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     SPLASH
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-splash">
+            <div class="sc tl"></div>
+            <div class="sc tr"></div>
+            <div class="sc bl"></div>
+            <div class="sc br"></div>
+            <div class="splash-inner">
+                <div class="splash-sym">🎭</div>
+                <div class="splash-title">Dmovie</div>
+                <div class="splash-tag">Thy Moving Picture Chronicle</div>
+                <button class="splash-btn" onclick="nav('pg-home')">⚜ ENTER THE HALL ⚜</button>
+                <div class="splash-admin" onclick="nav('pg-login')">⚙ Admin Portal</div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     ADMIN LOGIN
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-login">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0d0500,#1a0800);">
+                <div class="box">
+                    <div style="text-align:center;font-size:38px;margin-bottom:10px;">🗝️</div>
+                    <div class="box-title">Admin Portal</div>
+                    <div class="box-sub">Enter thy secret password</div>
+                    <label class="lbl">PASSWORD</label>
+                    <input class="inp" id="login-pw" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+                    <button class="btn-gold" onclick="doLogin()">⚔ ENTER AS ADMIN</button>
+                    <button class="btn-ghost" onclick="nav('pg-splash')">← Return</button>
+                    <div class="err-msg" id="login-err">✗ Incorrect password</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     HOME
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-home">
+            <div class="home-hero">
+                <div class="home-hero-title">⚜ Dmovie ⚜</div>
+                <div class="home-hero-sub">THY MOVING PICTURE CHRONICLE</div>
+            </div>
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-n" id="h-total">—</div>
+                    <div class="stat-l">FILMS</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-n" id="h-genres">—</div>
+                    <div class="stat-l">GENRES</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-n" id="h-rated">—</div>
+                    <div class="stat-l">RATED</div>
+                </div>
+            </div>
+            <div class="page-body" style="padding:14px 14px 4px;">
+                <div class="menu-sec">THE GRAND HALLS</div>
+                <div class="grid2">
+                    <div class="mcard" onclick="nav('pg-collection')">
+                        <div class="mcard-icon">📜</div>
+                        <div class="mcard-lbl">All Films</div>
+                    </div>
+                    <div class="mcard" onclick="nav('pg-genres')">
+                        <div class="mcard-icon">🗺️</div>
+                        <div class="mcard-lbl">By Genre</div>
+                    </div>
+                    <div class="mcard" onclick="nav('pg-search')">
+                        <div class="mcard-icon">🔍</div>
+                        <div class="mcard-lbl">Search</div>
+                    </div>
+                    <div class="mcard" onclick="nav('pg-stats')">
+                        <div class="mcard-icon">📊</div>
+                        <div class="mcard-lbl">Statistics</div>
+                    </div>
+                </div>
+                <div id="admin-section" style="display:none;">
+                    <div class="menu-sec">ADMIN</div>
+                    <div class="grid2">
+                        <div class="mcard mcard-full admin-card" onclick="nav('pg-add')">
+                            <div class="mcard-icon">➕</div>
+                            <div>
+                                <div class="mcard-lbl">Add New Film</div>
+                                <div class="mcard-desc">Upload to the shared archive</div>
+                            </div>
+                        </div>
+                        <div class="mcard mcard-full admin-card" onclick="doLogout()" style="border-color:var(--crimson)!important;">
+                            <div class="mcard-icon">🚪</div>
+                            <div>
+                                <div class="mcard-lbl" style="color:var(--crimson)!important;">Sign Out</div>
+                                <div class="mcard-desc" style="color:rgba(139,0,0,.45)!important;">Leave admin mode</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="menu-sec" style="margin-top:2px;">INFO</div>
+                <div class="grid2">
+                    <div class="mcard mcard-full" onclick="nav('pg-about')">
+                        <div class="mcard-icon">📖</div>
+                        <div>
+                            <div class="mcard-lbl">About Dmovie</div>
+                            <div class="mcard-desc">Ancient European picture hall</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bnav">
+                <button class="bnav-btn on" onclick="nav('pg-home')">
+                    <div class="bnav-icon">🏰</div>
+                    <div class="bnav-lbl">HOME</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-collection')">
+                    <div class="bnav-icon">📜</div>
+                    <div class="bnav-lbl">FILMS</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-search')">
+                    <div class="bnav-icon">🔍</div>
+                    <div class="bnav-lbl">SEEK</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-genres')">
+                    <div class="bnav-icon">🗺️</div>
+                    <div class="bnav-lbl">GENRES</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-settings')">
+                    <div class="bnav-icon">⚙️</div>
+                    <div class="bnav-lbl">EDICTS</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     COLLECTION
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-collection">
+            <div class="hdr">
+                <button class="hdr-back" onclick="nav('pg-home')">← BACK</button>
+                <div class="hdr-logo">All Films</div>
+                <div class="hdr-sub">THE SHARED ARCHIVE</div>
+            </div>
+            <div class="toolbar">
+                <input class="sbox" placeholder="Filter films…" oninput="filterColl(this.value)" />
+            </div>
+            <div class="page-body">
+                <div class="mlist" id="coll-list">
+                    <div class="empty" id="coll-empty">
+                        <div class="empty-ico">📜</div>
+                        <div class="empty-ttl">THE ARCHIVE IS EMPTY</div>
+                        <div class="empty-txt">No films have been added yet</div>
+                    </div>
+                </div>
+            </div>
+            <div class="bnav">
+                <button class="bnav-btn" onclick="nav('pg-home')">
+                    <div class="bnav-icon">🏰</div>
+                    <div class="bnav-lbl">HOME</div>
+                </button>
+                <button class="bnav-btn on" onclick="nav('pg-collection')">
+                    <div class="bnav-icon">📜</div>
+                    <div class="bnav-lbl">FILMS</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-search')">
+                    <div class="bnav-icon">🔍</div>
+                    <div class="bnav-lbl">SEEK</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-genres')">
+                    <div class="bnav-icon">🗺️</div>
+                    <div class="bnav-lbl">GENRES</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-settings')">
+                    <div class="bnav-icon">⚙️</div>
+                    <div class="bnav-lbl">EDICTS</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     ADD FILM
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-add">
+            <div class="hdr">
+                <button class="hdr-back" onclick="nav('pg-home')">← BACK</button>
+                <div class="hdr-logo">Add Film</div>
+                <div class="hdr-sub">INSCRIBE A NEW PICTURE</div>
+            </div>
+            <div class="page-body" style="padding:16px 16px 36px;">
+                <div class="fsect">
+                    <div class="fsect-ttl">⚜ THE VIDEO FILE</div>
+                    <div class="file-zone" id="fzone" onclick="document.getElementById('ffile').click()" ondragover="handleDrag(event,true)" ondragleave="handleDrag(event,false)" ondrop="handleDrop(event)">
+                        <div class="file-zone-ico">🎞️</div>
+                        <div class="file-zone-txt">DROP THY MOVING PICTURE HERE</div>
+                        <div class="file-zone-sub">or tap to choose from device</div>
+                        <div class="file-chosen" id="fchosen"></div>
+                    </div>
+                    <input type="file" id="ffile" accept="video/*" style="display:none" onchange="onFileSelect(this)" />
+                    <div class="prog-wrap" id="prog-wrap">
+                        <div class="prog-lbl" id="prog-lbl">UPLOADING… 0%</div>
+                        <div class="prog-track">
+                            <div class="prog-fill" id="prog-fill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="fsect">
+                    <div class="fsect-ttl">⚜ TITLE & DETAILS</div>
+                    <label class="lbl">NAME *</label>
+                    <input class="finp" id="a-title" placeholder="Name of the picture…" maxlength="120" />
+                    <label class="lbl">DIRECTOR</label>
+                    <input class="finp" id="a-dir" placeholder="Director's name…" />
+                    <label class="lbl">YEAR</label>
+                    <input class="finp" id="a-year" type="number" placeholder="Anno Domini…" min="1888" max="2030" />
+                    <label class="lbl">GENRE</label>
+                    <select class="fsel" id="a-genre">
+                        <option value="">— Choose —</option>
+                        <option>Drama</option>
+                        <option>Comedy</option>
+                        <option>Action</option>
+                        <option>Thriller</option>
+                        <option>Horror</option>
+                        <option>Romance</option>
+                        <option>Adventure</option>
+                        <option>Fantasy</option>
+                        <option>Sci-Fi</option>
+                        <option>Documentary</option>
+                        <option>Animation</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="fsect">
+                    <div class="fsect-ttl">⚜ THY JUDGEMENT</div>
+                    <label class="lbl">RATING</label>
+                    <div class="stars" id="a-stars">
+                        <span class="star" onclick="setR(1)">★</span><span class="star" onclick="setR(2)">★</span>
+                        <span class="star" onclick="setR(3)">★</span><span class="star" onclick="setR(4)">★</span>
+                        <span class="star" onclick="setR(5)">★</span>
+                    </div>
+                    <label class="lbl">NOTES</label>
+                    <textarea class="finp fta" id="a-notes" placeholder="Write thy impressions…"></textarea>
+                </div>
+                <button class="sub-btn" id="a-btn" onclick="addMovie()">⚔ INSCRIBE INTO THE ARCHIVE ⚔</button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     DETAIL
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-detail">
+            <div class="hdr">
+                <button class="hdr-back" id="d-back" onclick="nav('pg-collection')">← BACK</button>
+                <div class="hdr-logo" id="d-hdr">Film</div>
+                <div class="hdr-right"><span class="admin-badge" id="d-badge" style="display:none;">ADMIN</span></div>
+            </div>
+            <div class="detail-hero">
+                <div style="font-size:76px;z-index:1;" id="d-icon">🎭</div>
+            </div>
+            <div class="page-body" style="padding:18px;">
+                <div class="d-title" id="d-title"></div>
+                <div class="d-meta" id="d-meta"></div>
+                <div class="d-stars" id="d-stars"></div>
+                <div style="text-align:center;color:var(--gold);padding:7px 0;letter-spacing:6px;font-size:15px;opacity:.65;">· · · ⚜ · · ·</div>
+                <div class="d-notes" id="d-notes"></div>
+                <div class="ornline" style="margin-bottom:15px;"></div>
+                <div class="d-sec">THE PICTURE</div>
+                <div id="d-video" style="background:#000;margin-bottom:16px;min-height:110px;display:flex;align-items:center;justify-content:center;">
+                    <div style="font-family:'Cinzel',serif;font-size:10px;color:var(--gold);letter-spacing:1px;">NO VIDEO</div>
+                </div>
+                <div id="d-admin-acts" style="display:none;">
+                    <div class="d-acts">
+                        <button class="d-btn gld" onclick="openEdit()"><span>✏️</span><span>EDIT</span></button>
+                        <button class="d-btn red" onclick="confirmDel()"><span>🗑️</span><span>DELETE</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     SEARCH
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-search">
+            <div class="hdr">
+                <button class="hdr-back" onclick="nav('pg-home')">← BACK</button>
+                <div class="hdr-logo">Seek</div>
+                <div class="hdr-sub">SEARCH THE ARCHIVE</div>
+            </div>
+            <div class="search-top">
+                <input class="search-inp" id="s-inp" placeholder="Seek a picture…" oninput="doSearch(this.value)" />
+                <div class="search-hint">Search by title, director, year, or genre</div>
+            </div>
+            <div class="page-body">
+                <div class="mlist" id="s-results">
+                    <div class="empty" id="s-empty" style="padding-top:36px;">
+                        <div class="empty-ico">🔍</div>
+                        <div class="empty-ttl">BEGIN THY SEARCH</div>
+                        <div class="empty-txt">Type above to find a film</div>
+                    </div>
+                </div>
+            </div>
+            <div class="bnav">
+                <button class="bnav-btn" onclick="nav('pg-home')">
+                    <div class="bnav-icon">🏰</div>
+                    <div class="bnav-lbl">HOME</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-collection')">
+                    <div class="bnav-icon">📜</div>
+                    <div class="bnav-lbl">FILMS</div>
+                </button>
+                <button class="bnav-btn on">
+                    <div class="bnav-icon">🔍</div>
+                    <div class="bnav-lbl">SEEK</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-genres')">
+                    <div class="bnav-icon">🗺️</div>
+                    <div class="bnav-lbl">GENRES</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-settings')">
+                    <div class="bnav-icon">⚙️</div>
+                    <div class="bnav-lbl">EDICTS</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     GENRES
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-genres">
+            <div class="hdr">
+                <button class="hdr-back" onclick="nav('pg-home')">← BACK</button>
+                <div class="hdr-logo">Genres</div>
+                <div class="hdr-sub">BY CATEGORY</div>
+            </div>
+            <div class="page-body">
+                <div class="genre-grid" id="genre-grid"></div>
+            </div>
+            <div class="bnav">
+                <button class="bnav-btn" onclick="nav('pg-home')">
+                    <div class="bnav-icon">🏰</div>
+                    <div class="bnav-lbl">HOME</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-collection')">
+                    <div class="bnav-icon">📜</div>
+                    <div class="bnav-lbl">FILMS</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-search')">
+                    <div class="bnav-icon">🔍</div>
+                    <div class="bnav-lbl">SEEK</div>
+                </button>
+                <button class="bnav-btn on">
+                    <div class="bnav-icon">🗺️</div>
+                    <div class="bnav-lbl">GENRES</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-settings')">
+                    <div class="bnav-icon">⚙️</div>
+                    <div class="bnav-lbl">EDICTS</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     GENRE DETAIL
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-gdetail">
+            <div class="hdr">
+                <button class="hdr-back" onclick="nav('pg-genres')">← BACK</button>
+                <div class="hdr-logo" id="gd-hdr">Genre</div>
+            </div>
+            <div class="page-body">
+                <div class="mlist" id="gd-list">
+                    <div class="empty" id="gd-empty">
+                        <div class="empty-ico">📜</div>
+                        <div class="empty-ttl">NO FILMS IN THIS GENRE</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     SETTINGS
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-settings">
+            <div class="hdr">
+                <button class="hdr-back" onclick="nav('pg-home')">← BACK</button>
+                <div class="hdr-logo">Edicts</div>
+                <div class="hdr-sub">SETTINGS</div>
+            </div>
+            <div class="page-body">
+                <div class="sgrp">
+                    <div class="sgrp-ttl">CONNECTION</div>
+                    <div class="srow">
+                        <div class="srow-ico">📡</div>
+                        <div class="srow-lbl">Status</div>
+                        <div class="srow-val" id="conn-status">—</div>
+                    </div>
+                    <div class="srow">
+                        <div class="srow-ico">🌍</div>
+                        <div class="srow-lbl">Project URL</div>
+                        <div class="srow-val" id="s-url-val" style="font-size:9px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+                    </div>
+                </div>
+                <div class="sgrp">
+                    <div class="sgrp-ttl">ADMIN</div>
+                    <div class="srow" id="s-login-row" onclick="nav('pg-login')">
+                        <div class="srow-ico">🗝️</div>
+                        <div class="srow-lbl">Admin Login</div>
+                        <div class="schev">›</div>
+                    </div>
+                    <div class="srow" id="s-logout-row" onclick="doLogout()" style="display:none;">
+                        <div class="srow-ico">🚪</div>
+                        <div class="srow-lbl">Sign Out of Admin</div>
+                        <div class="srow-val" style="color:var(--gold);">ACTIVE</div>
+                    </div>
+                </div>
+                <div class="sgrp">
+                    <div class="sgrp-ttl">MORE</div>
+                    <div class="srow" onclick="nav('pg-stats')">
+                        <div class="srow-ico">📊</div>
+                        <div class="srow-lbl">Statistics</div>
+                        <div class="schev">›</div>
+                    </div>
+                    <div class="srow" onclick="nav('pg-about')">
+                        <div class="srow-ico">📖</div>
+                        <div class="srow-lbl">About Dmovie</div>
+                        <div class="schev">›</div>
+                    </div>
+                </div>
+                <div style="padding:20px 18px;">
+                    <div style="font-family:'Cinzel',serif;font-size:9px;color:var(--brown);letter-spacing:2px;margin-bottom:8px;">EDIT CREDENTIALS</div>
+                    <div style="font-family:'IM Fell English',serif;font-style:italic;font-size:12px;color:var(--ink-faded);line-height:1.7;">
+                        To change the Supabase URL, anon key, or admin password, open <strong style="font-style:normal;">Dmovie.html</strong>
+                        in a text editor and edit the three lines at the very top of the &lt;script&gt; block.
+                    </div>
+                </div>
+            </div>
+            <div class="bnav">
+                <button class="bnav-btn" onclick="nav('pg-home')">
+                    <div class="bnav-icon">🏰</div>
+                    <div class="bnav-lbl">HOME</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-collection')">
+                    <div class="bnav-icon">📜</div>
+                    <div class="bnav-lbl">FILMS</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-search')">
+                    <div class="bnav-icon">🔍</div>
+                    <div class="bnav-lbl">SEEK</div>
+                </button>
+                <button class="bnav-btn" onclick="nav('pg-genres')">
+                    <div class="bnav-icon">🗺️</div>
+                    <div class="bnav-lbl">GENRES</div>
+                </button>
+                <button class="bnav-btn on">
+                    <div class="bnav-icon">⚙️</div>
+                    <div class="bnav-lbl">EDICTS</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     STATS
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-stats">
+            <div class="hdr">
+                <button class="hdr-back" onclick="nav('pg-home')">← BACK</button>
+                <div class="hdr-logo">Statistics</div>
+            </div>
+            <div class="page-body" style="padding:18px;" id="stats-body">
+                <div class="empty">
+                    <div class="empty-ico">📊</div>
+                    <div class="empty-ttl">LOADING…</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     EDIT FILM
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-edit">
+            <div class="hdr">
+                <button class="hdr-back" onclick="nav('pg-detail')">← BACK</button>
+                <div class="hdr-logo">Edit Film</div>
+                <div class="hdr-sub">AMEND THE RECORD</div>
+            </div>
+            <div class="page-body" style="padding:16px 16px 36px;">
+                <div class="fsect">
+                    <div class="fsect-ttl">⚜ TITLE & DETAILS</div>
+                    <label class="lbl">NAME *</label>
+                    <input class="finp" id="e-title" maxlength="120" />
+                    <label class="lbl">DIRECTOR</label>
+                    <input class="finp" id="e-dir" />
+                    <label class="lbl">YEAR</label>
+                    <input class="finp" id="e-year" type="number" min="1888" max="2030" />
+                    <label class="lbl">GENRE</label>
+                    <select class="fsel" id="e-genre">
+                        <option value="">— Choose —</option>
+                        <option>Drama</option>
+                        <option>Comedy</option>
+                        <option>Action</option>
+                        <option>Thriller</option>
+                        <option>Horror</option>
+                        <option>Romance</option>
+                        <option>Adventure</option>
+                        <option>Fantasy</option>
+                        <option>Sci-Fi</option>
+                        <option>Documentary</option>
+                        <option>Animation</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="fsect">
+                    <div class="fsect-ttl">⚜ RATING & NOTES</div>
+                    <label class="lbl">RATING</label>
+                    <div class="stars" id="e-stars">
+                        <span class="star" onclick="setER(1)">★</span><span class="star" onclick="setER(2)">★</span>
+                        <span class="star" onclick="setER(3)">★</span><span class="star" onclick="setER(4)">★</span>
+                        <span class="star" onclick="setER(5)">★</span>
+                    </div>
+                    <label class="lbl">NOTES</label>
+                    <textarea class="finp fta" id="e-notes"></textarea>
+                </div>
+                <button class="sub-btn" onclick="saveEdit()">⚔ SAVE AMENDMENTS ⚔</button>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+     ABOUT
+══════════════════════════════════════ -->
+
+        <div class="page" id="pg-about">
+            <div class="hdr">
+                <button class="hdr-back" onclick="nav('pg-home')">← BACK</button>
+                <div class="hdr-logo">About</div>
+            </div>
+            <div class="page-body" style="padding:28px 22px;">
+                <div style="text-align:center;font-size:64px;margin-bottom:13px;">🏰</div>
+                <div style="font-family:'Cinzel Decorative',cursive;font-size:24px;color:var(--ink);text-align:center;letter-spacing:4px;margin-bottom:3px;">Dmovie</div>
+                <div style="font-family:'Cinzel',serif;font-size:10px;color:var(--gold);text-align:center;letter-spacing:3px;margin-bottom:16px;">VERSION II · MMXXVI</div>
+                <div class="ornline"></div>
+                <div style="text-align:center;color:var(--gold);padding:7px;letter-spacing:4px;opacity:.65;">· ⚜ ·</div>
+                <div class="ornline" style="margin-bottom:16px;"></div>
+                <p style="font-family:'IM Fell English',serif;font-style:italic;font-size:13px;color:var(--ink-faded);line-height:1.8;margin-bottom:13px;text-align:justify;">
+                    Dmovie is a shared moving picture chronicle. The administrator curates the archive — uploading films and setting details — while all visitors may freely browse and watch. Films are stored in the cloud, accessible from any device.
+                </p>
+                <ul style="list-style:none;">
+                    <li style="font-family:'IM Fell English',serif;font-size:13px;color:var(--ink);padding:7px 0;border-bottom:1px solid var(--parchment-deep);display:flex;gap:10px;align-items:center;"><span style="color:var(--gold);">⚜</span>Shared cloud archive via Supabase</li>
+                    <li style="font-family:'IM Fell English',serif;font-size:13px;color:var(--ink);padding:7px 0;border-bottom:1px solid var(--parchment-deep);display:flex;gap:10px;align-items:center;"><span style="color:var(--gold);">⚜</span>Admin-only uploads and edits</li>
+                    <li style="font-family:'IM Fell English',serif;font-size:13px;color:var(--ink);padding:7px 0;border-bottom:1px solid var(--parchment-deep);display:flex;gap:10px;align-items:center;"><span style="color:var(--gold);">⚜</span>Video streaming for all visitors</li>
+                    <li style="font-family:'IM Fell English',serif;font-size:13px;color:var(--ink);padding:7px 0;display:flex;gap:10px;align-items:center;"><span style="color:var(--gold);">⚜</span>Ancient European parchment design</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ══ MODAL ══ -->
+
+        <div class="overlay" id="del-modal">
+            <div class="modal">
+                <div class="modal-ttl">⚠ Confirm Deletion</div>
+                <div class="modal-txt">Wilt thou truly remove this picture and its file from the archive? This cannot be undone.</div>
+                <div class="modal-btns">
+                    <button class="mbtn cancel" onclick="closeModal()">CANCEL</button>
+                    <button class="mbtn del" onclick="doDelete()">DELETE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ TOAST ══ -->
+
+        <div class="toast" id="toast"></div>
+
+    </div><!-- #app -->
+
+    <script>
+        // ══════════════════════════════════════════════════════════════
+        //  CONFIGURATION  (edit SUPABASE_URL / SUPABASE_KEY / ADMIN_PASSWORD at top of file)
+        // ══════════════════════════════════════════════════════════════
+        const GENRE_ICONS = {
+            Drama: '🎭',
+            Comedy: '😂',
+            Action: '⚔️',
+            Thriller: '🗡️',
+            Horror: '💀',
+            Romance: '🌹',
+            Adventure: '🗺️',
+            Fantasy: '🔮',
+            'Sci-Fi': '🔭',
+            Documentary: '📖',
+            Animation: '✨',
+            Other: '🎞️',
+        };
+
+        // ══════════════════════════════════════════════════════════════
+        //  STATE
+        // ══════════════════════════════════════════════════════════════
+        let sb = null;
+        let isAdmin = false;
+        let movies = [];
+        let curId = null; // currently open detail movie id
+        let curFrom = 'pg-collection';
+        let addR = 0;
+        let editR = 0;
+        let selFile = null;
+
+        // ══════════════════════════════════════════════════════════════
+        //  BOOT  — load Supabase SDK dynamically, then start app
+        // ══════════════════════════════════════════════════════════════
+        (function boot() {
+            setLoadMsg('LOADING SUPABASE…', 10);
+
+            // Validate that the user actually filled in credentials
+            if (!SUPABASE_URL || SUPABASE_URL === 'YOUR_SUPABASE_URL' ||
+                !SUPABASE_KEY || SUPABASE_KEY === 'YOUR_SUPABASE_ANON_KEY') {
+                showLoadError('Credentials not set. Open <strong>Dmovie.html</strong> in a text editor and fill in SUPABASE_URL, SUPABASE_KEY, and ADMIN_PASSWORD at the top of the &lt;script&gt; block.');
+                return;
+            }
+
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+            script.onload = onSdkLoaded;
+            script.onerror = () => showLoadError('Could not load Supabase SDK. Check your internet connection and reload.');
+            document.head.appendChild(script);
+        })();
+
+        async function onSdkLoaded() {
+            setLoadMsg('CONNECTING…', 40);
+            try {
+                sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+                setLoadMsg('FETCHING FILMS…', 70);
+                await loadMovies();
+                setLoadMsg('READY', 100);
+                // Short pause so the bar reaches 100% visually
+                await delay(300);
+                isAdmin = sessionStorage.getItem('dm_admin') === '1';
+                updateAdminUI();
+                updateSettingsUI();
+                nav('pg-splash');
+            } catch (e) {
+                console.error(e);
+                showLoadError('Connection failed.<br/>Check SUPABASE_URL and SUPABASE_KEY in the file, and make sure the SQL setup has been run in Supabase.<br/><br/><a onclick="location.reload()">↺ Reload</a>');
+            }
+        }
+
+        function setLoadMsg(msg, pct) {
+            document.getElementById('load-msg').textContent = msg;
+            document.getElementById('load-bar').style.width = pct + '%';
+        }
+
+        function showLoadError(html) {
+            document.getElementById('load-msg').style.display = 'none';
+            document.getElementById('load-bar').style.display = 'none';
+            const el = document.getElementById('load-err');
+            el.innerHTML = html;
+            el.style.display = 'block';
+        }
+
+        function delay(ms) {
+            return new Promise(r => setTimeout(r, ms));
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  NAVIGATION
+        // ══════════════════════════════════════════════════════════════
+        function nav(id) {
+            if ((id === 'pg-add' || id === 'pg-edit') && !isAdmin) {
+                toast('Admin access required');
+                nav('pg-login');
+                return;
+            }
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const pg = document.getElementById(id);
+            if (pg) {
+                pg.classList.add('active');
+                pg.querySelector('.page-body')?.scrollTo(0, 0);
+            }
+
+            if (id === 'pg-home') renderHome();
+            if (id === 'pg-collection') renderColl();
+            if (id === 'pg-genres') renderGenres();
+            if (id === 'pg-stats') renderStats();
+            if (id === 'pg-add') resetAddForm();
+            if (id === 'pg-search') {
+                document.getElementById('s-inp').value = '';
+                resetSearch();
+            }
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  AUTH
+        // ══════════════════════════════════════════════════════════════
+        function doLogin() {
+            const v = document.getElementById('login-pw').value;
+            const err = document.getElementById('login-err');
+            if (v === ADMIN_PASSWORD) {
+                isAdmin = true;
+                sessionStorage.setItem('dm_admin', '1');
+                err.style.display = 'none';
+                document.getElementById('login-pw').value = '';
+                updateAdminUI();
+                updateSettingsUI();
+                toast('⚜ Welcome, Administrator');
+                nav('pg-home');
+            } else {
+                err.style.display = 'block';
+            }
+        }
+
+        function doLogout() {
+            isAdmin = false;
+            sessionStorage.removeItem('dm_admin');
+            updateAdminUI();
+            updateSettingsUI();
+            toast('Signed out of admin');
+            nav('pg-home');
+        }
+
+        function updateAdminUI() {
+            document.getElementById('admin-section').style.display = isAdmin ? 'block' : 'none';
+        }
+
+        function updateSettingsUI() {
+            document.getElementById('s-login-row').style.display = isAdmin ? 'none' : 'flex';
+            document.getElementById('s-logout-row').style.display = isAdmin ? 'flex' : 'none';
+            // Show truncated URL
+            const el = document.getElementById('s-url-val');
+            if (el) el.textContent = SUPABASE_URL.replace('https://', '').split('.')[0] + '…';
+            const cs = document.getElementById('conn-status');
+            if (cs) {
+                cs.textContent = 'CONNECTED';
+                cs.style.color = 'var(--gold)';
+            }
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  DATA
+        // ══════════════════════════════════════════════════════════════
+        async function loadMovies() {
+            const {
+                data,
+                error
+            } = await sb.from('movies').select('*').order('created_at', {
+                ascending: false
+            });
+            if (error) throw error;
+            movies = data || [];
+        }
+        async function refresh() {
+            try {
+                await loadMovies();
+            } catch (e) {}
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  HOME
+        // ══════════════════════════════════════════════════════════════
+        function renderHome() {
+            document.getElementById('h-total').textContent = movies.length;
+            document.getElementById('h-genres').textContent = new Set(movies.map(m => m.genre).filter(Boolean)).size;
+            document.getElementById('h-rated').textContent = movies.filter(m => m.rating > 0).length;
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  COLLECTION
+        // ══════════════════════════════════════════════════════════════
+        function renderColl(filter = '') {
+            const list = document.getElementById('coll-list');
+            const empty = document.getElementById('coll-empty');
+            list.querySelectorAll('.mcard-row').forEach(c => c.remove());
+            const q = filter.toLowerCase();
+            const filtered = q ? movies.filter(m =>
+                m.title.toLowerCase().includes(q) || (m.director || '').toLowerCase().includes(q) ||
+                (m.genre || '').toLowerCase().includes(q) || (m.year || '').includes(q)) : movies;
+            empty.style.display = filtered.length ? 'none' : 'block';
+            filtered.forEach(m => {
+                const d = document.createElement('div');
+                d.innerHTML = rowHTML(m, 'pg-collection');
+                list.insertBefore(d.firstElementChild, empty);
+            });
+        }
+
+        function filterColl(v) {
+            renderColl(v);
+        }
+
+        function rowHTML(m, from) {
+            const icon = GENRE_ICONS[m.genre] || '🎞️';
+            const stars = m.rating ? '★'.repeat(m.rating) + '☆'.repeat(5 - m.rating) : '';
+            const del = isAdmin ? `<div class="mcard-acts"><button class="mact" onclick="event.stopPropagation();qDel('${m.id}')" title="Delete">🗑</button></div>` : '';
+            return `<div class="mcard-row" onclick="openDetail('${m.id}','${from}')">
+    <div class="mcard-thumb">${icon}</div>
+    <div class="mcard-info">
+      <div class="mcard-name">${esc(m.title)}</div>
+      <div class="mcard-meta">${m.director?esc(m.director):''}${m.year?' · '+m.year:''}</div>
+      ${stars?`<div style="color:var(--gold);font-size:12px;margin-top:4px;">${stars}</div>`:''}
+      ${m.genre?`<div class="mcard-badge">${m.genre}</div>`:''}
+    </div>${del}
+  </div>`;
+        }
+
+        function qDel(id) {
+            curId = id;
+            curFrom = 'pg-collection';
+            openModal();
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  ADD MOVIE
+        // ══════════════════════════════════════════════════════════════
+        function resetAddForm() {
+            ['a-title', 'a-dir', 'a-year', 'a-notes'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('a-genre').value = '';
+            document.getElementById('fchosen').style.display = 'none';
+            document.getElementById('ffile').value = '';
+            document.getElementById('prog-wrap').classList.remove('show');
+            addR = 0;
+            selFile = null;
+            drawStars('a-stars', 0, 'setR');
+        }
+
+        function onFileSelect(inp) {
+            if (inp.files && inp.files[0]) {
+                selFile = inp.files[0];
+                const fc = document.getElementById('fchosen');
+                fc.textContent = '📽 ' + selFile.name;
+                fc.style.display = 'block';
+            }
+        }
+
+        function handleDrag(e, on) {
+            e.preventDefault();
+            document.getElementById('fzone').classList.toggle('drag', on);
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('fzone').classList.remove('drag');
+            const f = e.dataTransfer.files[0];
+            if (f && f.type.startsWith('video/')) {
+                selFile = f;
+                const fc = document.getElementById('fchosen');
+                fc.textContent = '📽 ' + f.name;
+                fc.style.display = 'block';
+            }
+        }
+
+        function setR(n) {
+            addR = n;
+            drawStars('a-stars', n, 'setR');
+        }
+
+        function setER(n) {
+            editR = n;
+            drawStars('e-stars', n, 'setER');
+        }
+
+        function drawStars(id, r, fn) {
+            document.querySelectorAll('#' + id + ' .star').forEach((s, i) => {
+                s.classList.toggle('on', i < r);
+                s.setAttribute('onclick', `${fn}(${i+1})`);
+            });
+        }
+
+        async function addMovie() {
+            if (!isAdmin) {
+                toast('Admin access required');
+                return;
+            }
+            const title = document.getElementById('a-title').value.trim();
+            if (!title) {
+                toast('Please name thy picture');
+                return;
+            }
+            const btn = document.getElementById('a-btn');
+            btn.disabled = true;
+            btn.textContent = '⏳ WORKING…';
+
+            let filePath = null,
+                fileName = null;
+            if (selFile) {
+                fileName = selFile.name;
+                filePath = Date.now() + '_' + fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+                const pw = document.getElementById('prog-wrap');
+                const pf = document.getElementById('prog-fill');
+                const pl = document.getElementById('prog-lbl');
+                pw.classList.add('show');
+                try {
+                    await new Promise((resolve, reject) => {
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('POST', `${SUPABASE_URL}/storage/v1/object/dmovie-videos/${encodeURIComponent(filePath)}`);
+                        xhr.setRequestHeader('Authorization', `Bearer ${SUPABASE_KEY}`);
+                        xhr.setRequestHeader('x-upsert', 'true');
+                        xhr.upload.onprogress = e => {
+                            if (e.lengthComputable) {
+                                const p = Math.round(e.loaded / e.total * 100);
+                                pf.style.width = p + '%';
+                                pl.textContent = `UPLOADING… ${p}%`;
+                            }
+                        };
+                        xhr.onload = () => xhr.status < 300 ? resolve() : reject(new Error('HTTP ' + xhr.status));
+                        xhr.onerror = () => reject(new Error('Network error'));
+                        xhr.send(selFile);
+                    });
+                    pl.textContent = 'UPLOAD COMPLETE ✓';
+                } catch (e) {
+                    btn.disabled = false;
+                    btn.textContent = '⚔ INSCRIBE INTO THE ARCHIVE ⚔';
+                    pw.classList.remove('show');
+                    toast('Upload failed: ' + e.message);
+                    return;
+                }
+            }
+
+            const {
+                error
+            } = await sb.from('movies').insert({
+                title,
+                director: document.getElementById('a-dir').value.trim() || null,
+                year: document.getElementById('a-year').value.trim() || null,
+                genre: document.getElementById('a-genre').value || null,
+                notes: document.getElementById('a-notes').value.trim() || null,
+                rating: addR,
+                file_name: fileName,
+                file_path: filePath,
+            });
+            btn.disabled = false;
+            btn.textContent = '⚔ INSCRIBE INTO THE ARCHIVE ⚔';
+            if (error) {
+                toast('DB error: ' + error.message);
+                return;
+            }
+            await refresh();
+            toast('⚜ Film inscribed into the archive');
+            nav('pg-collection');
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  DETAIL
+        // ══════════════════════════════════════════════════════════════
+        async function openDetail(id, from) {
+            curId = id;
+            curFrom = from || 'pg-collection';
+            const m = movies.find(x => x.id === id);
+            if (!m) return;
+            document.getElementById('d-hdr').textContent = m.title;
+            document.getElementById('d-back').setAttribute('onclick', `nav('${curFrom}')`);
+            document.getElementById('d-title').textContent = m.title;
+            document.getElementById('d-badge').style.display = isAdmin ? 'inline' : 'none';
+            document.getElementById('d-admin-acts').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('d-icon').textContent = GENRE_ICONS[m.genre] || '🎭';
+            // Meta
+            const mr = document.getElementById('d-meta');
+            mr.innerHTML = '';
+            if (m.genre) mr.innerHTML += `<span class="d-badge">${m.genre}</span>`;
+            if (m.year) mr.innerHTML += `<span class="d-badge gld">${m.year}</span>`;
+            if (m.director) mr.innerHTML += `<span class="d-badge" style="background:var(--brown);">${esc(m.director)}</span>`;
+            document.getElementById('d-stars').textContent = m.rating ? '★'.repeat(m.rating) + '☆'.repeat(5 - m.rating) : '';
+            document.getElementById('d-notes').textContent = m.notes || 'No notes recorded upon this picture.';
+            // Video
+            const vc = document.getElementById('d-video');
+            if (m.file_path) {
+                const videoUrl = `${SUPABASE_URL}/storage/v1/object/public/dmovie-videos/${encodeURIComponent(m.file_path)}`;
+                vc.innerHTML = '';
+                const vid = document.createElement('video');
+                vid.controls = true;
+                vid.setAttribute('playsinline', '');
+                vid.setAttribute('webkit-playsinline', '');
+                vid.preload = 'metadata';
+                vid.style.cssText = 'width:100%;display:block;max-height:270px;background:#000;';
+                vid.src = videoUrl;
+                vc.appendChild(vid);
+            } else {
+                vc.innerHTML = '<div style="height:110px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;"><div style="font-size:32px;">🎞️</div><div style="font-family:\'Cinzel\',serif;font-size:10px;color:var(--gold);letter-spacing:1px;">NO VIDEO FILE</div></div>';
+            }
+            nav('pg-detail');
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  EDIT
+        // ══════════════════════════════════════════════════════════════
+        function openEdit() {
+            const m = movies.find(x => x.id === curId);
+            if (!m) return;
+            document.getElementById('e-title').value = m.title || '';
+            document.getElementById('e-dir').value = m.director || '';
+            document.getElementById('e-year').value = m.year || '';
+            document.getElementById('e-genre').value = m.genre || '';
+            document.getElementById('e-notes').value = m.notes || '';
+            editR = m.rating || 0;
+            drawStars('e-stars', editR, 'setER');
+            nav('pg-edit');
+        }
+        async function saveEdit() {
+            const title = document.getElementById('e-title').value.trim();
+            if (!title) {
+                toast('Please name thy picture');
+                return;
+            }
+            const {
+                error
+            } = await sb.from('movies').update({
+                title,
+                director: document.getElementById('e-dir').value.trim() || null,
+                year: document.getElementById('e-year').value.trim() || null,
+                genre: document.getElementById('e-genre').value || null,
+                notes: document.getElementById('e-notes').value.trim() || null,
+                rating: editR,
+            }).eq('id', curId);
+            if (error) {
+                toast('Error: ' + error.message);
+                return;
+            }
+            await refresh();
+            toast('⚜ Record amended');
+            openDetail(curId, curFrom);
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  DELETE
+        // ══════════════════════════════════════════════════════════════
+        function confirmDel() {
+            openModal();
+        }
+
+        function openModal() {
+            document.getElementById('del-modal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('del-modal').classList.remove('open');
+        }
+        async function doDelete() {
+            closeModal();
+            showSpinner('DELETING…');
+            const m = movies.find(x => x.id === curId);
+            if (m && m.file_path) await sb.storage.from('dmovie-videos').remove([m.file_path]);
+            const {
+                error
+            } = await sb.from('movies').delete().eq('id', curId);
+            hideSpinner();
+            if (error) {
+                toast('Error: ' + error.message);
+                return;
+            }
+            await refresh();
+            toast('Film removed from the archive');
+            nav(curFrom || 'pg-collection');
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  SEARCH
+        // ══════════════════════════════════════════════════════════════
+        function resetSearch() {
+            document.getElementById('s-results').querySelectorAll('.mcard-row').forEach(x => x.remove());
+            const e = document.getElementById('s-empty');
+            e.style.display = 'block';
+            e.querySelector('.empty-ttl').textContent = 'BEGIN THY SEARCH';
+            e.querySelector('.empty-txt').textContent = 'Type above to find a film';
+        }
+
+        function doSearch(q) {
+            const c = document.getElementById('s-results');
+            const empty = document.getElementById('s-empty');
+            c.querySelectorAll('.mcard-row').forEach(x => x.remove());
+            if (!q.trim()) {
+                resetSearch();
+                return;
+            }
+            const ql = q.toLowerCase();
+            const found = movies.filter(m => m.title.toLowerCase().includes(ql) || (m.director || '').toLowerCase().includes(ql) || (m.year || '').includes(q) || (m.genre || '').toLowerCase().includes(ql));
+            if (!found.length) {
+                empty.style.display = 'block';
+                empty.querySelector('.empty-ttl').textContent = 'NO FILMS FOUND';
+                empty.querySelector('.empty-txt').textContent = 'No films match thy search';
+                return;
+            }
+            empty.style.display = 'none';
+            found.forEach(m => {
+                const d = document.createElement('div');
+                d.innerHTML = rowHTML(m, 'pg-search');
+                c.insertBefore(d.firstElementChild, empty);
+            });
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  GENRES
+        // ══════════════════════════════════════════════════════════════
+        function renderGenres() {
+            const gl = document.getElementById('genre-grid');
+            gl.innerHTML = '';
+            Object.keys(GENRE_ICONS).forEach(g => {
+                const count = movies.filter(m => m.genre === g).length;
+                const c = document.createElement('div');
+                c.className = 'gcard';
+                c.innerHTML = `<div class="gcard-ico">${GENRE_ICONS[g]}</div><div class="gcard-name">${g.toUpperCase()}</div><div class="gcard-cnt">${count} film${count!==1?'s':''}</div>`;
+                c.onclick = () => openGenreDetail(g);
+                gl.appendChild(c);
+            });
+        }
+
+        function openGenreDetail(genre) {
+            document.getElementById('gd-hdr').textContent = genre;
+            const list = movies.filter(m => m.genre === genre);
+            const c = document.getElementById('gd-list');
+            const empty = document.getElementById('gd-empty');
+            c.querySelectorAll('.mcard-row').forEach(x => x.remove());
+            empty.style.display = list.length ? 'none' : 'block';
+            list.forEach(m => {
+                const d = document.createElement('div');
+                d.innerHTML = rowHTML(m, 'pg-gdetail');
+                c.insertBefore(d.firstElementChild, empty);
+            });
+            nav('pg-gdetail');
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  STATS
+        // ══════════════════════════════════════════════════════════════
+        function renderStats() {
+            const body = document.getElementById('stats-body');
+            const total = movies.length;
+            const rated = movies.filter(m => m.rating > 0);
+            const avg = rated.length ? (rated.reduce((s, m) => s + m.rating, 0) / rated.length).toFixed(1) : '—';
+            body.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+    <div class="scard"><div class="scard-n">${total}</div><div class="scard-l">TOTAL FILMS</div></div>
+    <div class="scard"><div class="scard-n">${avg}</div><div class="scard-l">AVG RATING</div></div>
+  </div>
+  <div style="font-family:'Cinzel',serif;font-size:10px;color:var(--brown);letter-spacing:2px;margin-bottom:9px;font-weight:700;">BY GENRE</div>
+  <div id="st-bars"></div>`;
+            const bars = document.getElementById('st-bars');
+            Object.keys(GENRE_ICONS).forEach(g => {
+                const count = movies.filter(m => m.genre === g).length;
+                if (!count) return;
+                const pct = total ? Math.round(count / total * 100) : 0;
+                const row = document.createElement('div');
+                row.className = 'bar-row';
+                row.innerHTML = `<div class="bar-lbl">${g}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><div class="bar-val">${count}</div>`;
+                bars.appendChild(row);
+            });
+            if (!bars.children.length) bars.innerHTML = '<div style="font-style:italic;color:var(--ink-faded);font-family:\'IM Fell English\',serif;font-size:13px;">No genre data yet</div>';
+        }
+
+        // ══════════════════════════════════════════════════════════════
+        //  UI HELPERS
+        // ══════════════════════════════════════════════════════════════
+        function showSpinner(msg = '') {
+            document.getElementById('gspinner-txt').textContent = msg;
+            document.getElementById('gspinner').classList.add('show');
+        }
+
+        function hideSpinner() {
+            document.getElementById('gspinner').classList.remove('show');
+        }
+
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2600);
+        }
+
+        function esc(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+
+</body>
+
+</html>
